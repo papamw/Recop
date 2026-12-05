@@ -12,7 +12,7 @@
 
 ## Installation
 
-Prérequis : Python 3.9 ou plus récent.
+Prérequis : Python 3.10 ou plus récent.
 
 ```bash
 git clone https://github.com/papamw/Recop.git
