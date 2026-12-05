@@ -1,11 +1,14 @@
 name: Exécutables
 
 # Construit l'application de bureau pour Windows, macOS et Linux.
-# - Lancement manuel (onglet Actions) : fichiers téléchargeables dans le résumé du run.
-# - Tag « v* » poussé : publie aussi une page de téléchargement (GitHub Release).
+# - Envoi sur main (code de l'application) ou lancement manuel (onglet Actions) :
+#   fichiers téléchargeables en bas de la page du run.
+# - Tag « v* » (ou release créée sur GitHub) : publie aussi une page de téléchargement.
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+    paths: ["src/**", "pyproject.toml", ".github/workflows/build.yml"]
     tags: ["v*"]
 
 jobs:
