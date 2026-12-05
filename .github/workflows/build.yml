@@ -1,7 +1,8 @@
 name: Exécutables
 
 # Construit l'application de bureau pour Windows, macOS et Linux.
-# Lancement : manuellement (onglet Actions) ou en poussant un tag « v* ».
+# - Lancement manuel (onglet Actions) : fichiers téléchargeables dans le résumé du run.
+# - Tag « v* » poussé : publie aussi une page de téléchargement (GitHub Release).
 on:
   workflow_dispatch:
   push:
@@ -10,8 +11,15 @@ on:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          - os: windows-latest
+            name: Recop-Windows
+          - os: macos-latest
+            name: Recop-macOS
+          - os: ubuntu-latest
+            name: Recop-Linux
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +34,43 @@ jobs:
           pyinstaller --noconfirm --windowed --name Recop
           --collect-all vosk --collect-all sounddevice
           src/recop/__main__.py
+
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist/Recop -DestinationPath ${{ matrix.name }}.zip
+      - name: Archive (macOS)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --sequesterRsrc --keepParent dist/Recop.app ${{ matrix.name }}.zip
+      - name: Archive (Linux)
+        if: runner.os == 'Linux'
+        run: tar -czf ${{ matrix.name }}.tar.gz -C dist Recop
+
       - uses: actions/upload-artifact@v4
         with:
-          name: Recop-${{ runner.os }}
-          path: dist/
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          body: |
+            ## Télécharger Recop
+
+            | Système | Fichier |
+            | --- | --- |
+            | Windows | `Recop-Windows.zip` : décompressez, puis lancez `Recop\Recop.exe` |
+            | macOS | `Recop-macOS.zip` : décompressez, puis clic droit sur `Recop.app` → **Ouvrir** |
+            | Linux | `Recop-Linux.tar.gz` : décompressez, puis lancez `Recop/Recop` (prérequis : `sudo apt install libportaudio2`) |
+
+            Au premier lancement, le modèle de reconnaissance (≈ 40 Mo) est téléchargé : une connexion Internet est nécessaire une seule fois.
