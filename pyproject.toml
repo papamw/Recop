@@ -9,7 +9,7 @@ description = "Recop : transcription vocale en temps réel (micro → texte), ut
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "vosk>=0.3.45",
+    "vosk>=0.3.44",
     "sounddevice>=0.4.6",
 ]
 
