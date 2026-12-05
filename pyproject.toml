@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recop"
+version = "0.1.0"
+description = "Recop : transcription vocale en temps réel (micro → texte), utilisable comme application de bureau ou comme module."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "vosk>=0.3.45",
+    "sounddevice>=0.4.6",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.5"]
+dev = ["pytest>=7", "PySide6>=6.5"]
+
+[project.scripts]
+recop-cli = "recop.cli:main"
+
+[project.gui-scripts]
+recop = "recop.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

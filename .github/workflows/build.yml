@@ -1,0 +1,32 @@
+name: Exécutables
+
+# Construit l'application de bureau pour Windows, macOS et Linux.
+# Lancement : manuellement (onglet Actions) ou en poussant un tag « v* ».
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+      - run: pip install ".[gui]" pyinstaller
+      - name: PyInstaller
+        run: >
+          pyinstaller --noconfirm --windowed --name Recop
+          --collect-all vosk --collect-all sounddevice
+          src/recop/__main__.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Recop-${{ runner.os }}
+          path: dist/
