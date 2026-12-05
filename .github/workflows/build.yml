@@ -21,7 +21,8 @@ jobs:
             name: Recop-Windows
           - os: macos-latest
             name: Recop-macOS
-          - os: ubuntu-latest
+          # Ubuntu ancien : l'exécutable Linux fonctionne aussi sur les distributions plus récentes
+          - os: ubuntu-22.04
             name: Recop-Linux
     runs-on: ${{ matrix.os }}
     steps:
